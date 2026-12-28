@@ -30,3 +30,10 @@ jobs:
           OCI_REGION: ap-mumbai-1
           RUN_MINUTES: "25"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Start the next run straight away instead of waiting for GitHub's schedule.
+      # Skipped if the script failed; harmless once the server exists (workflow is disabled then).
+      - name: Queue the next attempt
+        if: success()
+        run: gh workflow run retry.yml --ref main --repo "$GITHUB_REPOSITORY" || true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
